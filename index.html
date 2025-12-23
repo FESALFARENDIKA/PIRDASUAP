@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard IoT Pintu</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.2em;
+      margin-bottom: 25px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .security-status {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 25px;
+      border: 2px solid #FF5722;
+    }
+
+    .security-status.unlock {
+      border-color: #8BC34A;
+      background: rgba(139, 195, 74, 0.1);
+    }
+
+    .filters {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 25px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .filter-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .filter-label {
+      font-size: 0.9em;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .filter-input {
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 0.9em;
+    }
+
+    .filter-input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .filter-input:focus {
+      outline: none;
+      border-color: #4ECDC4;
+      box-shadow: 0 0 0 2px rgba(78, 205, 196, 0.2);
+    }
+
+    .btn-filter {
+      background: linear-gradient(45deg, #4ECDC4, #44A08D);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.9em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 120px;
+    }
+
+    .btn-filter:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 30px;
+      margin: 0 10px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 30px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked + .toggle-slider {
+      background-color: #FF5722;
+    }
+
+    input:checked + .toggle-slider:before {
+      transform: translateX(30px);
+    }
+
+    .security-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .security-label {
+      font-size: 1em;
+      font-weight: 600;
+      margin-right: 15px;
+      color: white;
+    }
+
+    .security-status-text {
+      font-size: 0.9em;
+      opacity: 0.8;
+      margin-left: 15px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9em;
+    }
+
+    .page-btn:hover,
+    .page-btn.active {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: #4ECDC4;
+    }
+
+    .page-info {
+      font-size: 0.9em;
+      opacity: 0.8;
+      margin: 0 10px;
+    }
+
+    .timeline-container {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .timeline-header {
+      font-size: 1.4em;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .event-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .event-table th,
+    .event-table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .event-table th {
+      background: rgba(255, 255, 255, 0.25);
+      font-weight: 600;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .event-table tr:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .event-status {
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 0.85em;
+    }
+
+    .status-open {
+      background: rgba(78, 205, 196, 0.2);
+      color: #4ECDC4;
+      border: 1px solid rgba(78, 205, 196, 0.3);
+    }
+
+    .status-close {
+      background: rgba(255, 107, 107, 0.2);
+      color: #FF6B6B;
+      border: 1px solid rgba(255, 107, 107, 0.3);
+    }
+
+    .event-time {
+      font-size: 0.85em;
+      opacity: 0.9;
+      font-family: 'Courier New', monospace;
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 25px;
+      margin-bottom: 25px;
+    }
+
+    .visitor-counter {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      border: 2px solid #4ECDC4;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 120px;
+    }
+
+    .visitor-number {
+      font-size: 2.5em;
+      font-weight: 700;
+      color: #4ECDC4;
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .visitor-label {
+      font-size: 1em;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 2px;
+    }
+
+    .visitor-subtitle {
+      font-size: 0.85em;
+      opacity: 0.8;
+      color: white;
+    }
+
+    .chart-container {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 25px;
+      border: 2px solid #FF9800;
+    }
+
+    .chart-title {
+      font-size: 1.3em;
+      font-weight: 600;
+      color: white;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 280px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Monitoring Pintu</h1>
+
+    <div class="security-status" id="securityStatus">
+      <strong>🔐 Status Keamanan: <span id="lockStatus">TERBUKA</span></strong>
+    </div>
+
+    <div class="stats-container">
+      <div class="visitor-counter">
+        <div class="visitor-number" id="visitorCount">0</div>
+        <div class="visitor-label">Pengunjung Hari Ini</div>
+        <div class="visitor-subtitle">Berdasarkan aktivitas pintu</div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-header">
+          <h3 class="chart-title">📈 Aktivitas Hari Ini</h3>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="visitorChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label class="filter-label">Tanggal Mulai</label>
+          <input type="date" class="filter-input" id="startDate">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Tanggal Akhir</label>
+          <input type="date" class="filter-input" id="endDate">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Jam Mulai</label>
+          <input type="time" class="filter-input" id="startTime">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Jam Akhir</label>
+          <input type="time" class="filter-input" id="endTime">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Status</label>
+          <select class="filter-input" id="statusFilter">
+            <option value="">Semua</option>
+            <option value="pintu_buka">Terbuka</option>
+            <option value="pintu_tutup">Tertutup</option>
+          </select>
+        </div>
+        <button class="btn-filter" onclick="applyFilters()">Filter</button>
+        <button class="btn-filter" onclick="resetFilters()" style="background: linear-gradient(45deg, #FF6B6B, #FF5252);">Reset</button>
+      </div>
+    </div>
+
+    <div class="controls" style="margin-bottom: 25px;">
+      <div style="background: rgba(255, 255, 255, 0.2); border-radius: 15px; padding: 20px; text-align: center;">
+        <h3 style="margin-bottom: 15px; color: white;">Kontrol Manual Pintu</h3>
+        <button class="btn-filter" onclick="sendCommand('open')" style="background: linear-gradient(45deg, #4ECDC4, #44A08D); margin-right: 10px;">
+          🔓 Buka Pintu
+        </button>
+        <button class="btn-filter" onclick="sendCommand('close')" style="background: linear-gradient(45deg, #FF6B6B, #FF5252);">
+          🔒 Tutup Pintu
+        </button>
+      </div>
+
+      <div class="security-toggle">
+        <span class="security-label">🔒 Kunci Sensor</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="securityToggle" onchange="toggleSecuritySwitch()">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="security-status-text" id="toggleStatus">Sensor Aktif</span>
+      </div>
+    </div>
+
+    <div class="timeline-container">
+      <div class="timeline-header">AKTIVITAS PINTU</div>
+      <table class="event-table">
+        <thead>
+          <tr>
+            <th>Status Pintu</th>
+            <th>Waktu</th>
+          </tr>
+        </thead>
+        <tbody id="eventList">
+          <!-- Events will be inserted here -->
+        </tbody>
+      </table>
+
+      <div class="pagination" id="pagination">
+        <!-- Pagination buttons will be inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 1;
+    let currentFilters = {};
+    const statusEl = document.getElementById('status');
+    const eventListEl = document.getElementById('eventList');
+    const paginationEl = document.getElementById('pagination');
+    const lockStatusEl = document.getElementById('lockStatus');
+    const securityStatusEl = document.getElementById('securityStatus');
+
+    // SSE untuk real-time updates (disabled when filtering)
+    let eventSource = null;
+
+    function initSSE() {
+      if (eventSource) {
+        eventSource.close();
+      }
+
+      // Only enable SSE when no filters are active
+      if (Object.keys(currentFilters).length === 0) {
+        eventSource = new EventSource('sse.php');
+        eventSource.onmessage = function(event) {
+          const data = JSON.parse(event.data);
+          if (data.type === 'events') {
+            updateEventList(data.data);
+          } else if (data.type === 'status') {
+            statusEl.textContent = data.status;
+          } else if (data.type === 'security') {
+            updateSecurityStatus(data.lock);
+          }
+        };
+        eventSource.onerror = function() {
+          console.log('SSE connection error');
+        };
+      }
+    }
+
+    function buildQueryString() {
+      const params = new URLSearchParams();
+      params.append('page', currentPage);
+
+      Object.keys(currentFilters).forEach(key => {
+        if (currentFilters[key]) {
+          params.append(key, currentFilters[key]);
+        }
+      });
+
+      return params.toString();
+    }
+
+    function loadEvents() {
+      const queryString = buildQueryString();
+
+      fetch(`getdata.php?${queryString}`)
+        .then(response => response.json())
+        .then(result => {
+          updateEventList(result.data);
+          updatePagination(result.pagination);
+        })
+        .catch(error => console.error('Error loading events:', error));
+    }
+
+    function updateEventList(events) {
+      eventListEl.innerHTML = '';
+
+      // Hitung pengunjung dari events pintu_buka
+      let visitorCount = 0;
+      events.forEach(event => {
+        if (event.status === 'pintu_buka') {
+          visitorCount++;
+        }
+
+        const row = document.createElement('tr');
+
+        const statusCell = document.createElement('td');
+        const statusBadge = document.createElement('span');
+        statusBadge.className = `event-status ${event.status === 'pintu_buka' ? 'status-open' : 'status-close'}`;
+        statusBadge.textContent = event.status === 'pintu_buka' ? 'TERBUKA' : 'TERTUTUP';
+        statusCell.appendChild(statusBadge);
+
+        const timeCell = document.createElement('td');
+        timeCell.className = 'event-time';
+        timeCell.textContent = new Date(event.waktu).toLocaleString('id-ID');
+
+        row.appendChild(statusCell);
+        row.appendChild(timeCell);
+        eventListEl.appendChild(row);
+      });
+
+      // Update visitor counter
+      updateVisitorCount(visitorCount);
+
+      // Update chart dengan data terbaru
+      updateVisitorChart(events);
+    }
+
+    function updatePagination(pagination) {
+      paginationEl.innerHTML = '';
+
+      const { page, total_pages, total } = pagination;
+
+      if (total_pages <= 1) return;
+
+      // Previous button
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'page-btn';
+      prevBtn.textContent = '«';
+      prevBtn.disabled = page <= 1;
+      prevBtn.onclick = () => goToPage(page - 1);
+      paginationEl.appendChild(prevBtn);
+
+      // Page numbers
+      const startPage = Math.max(1, page - 2);
+      const endPage = Math.min(total_pages, page + 2);
+
+      for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.className = `page-btn ${i === page ? 'active' : ''}`;
+        pageBtn.textContent = i;
+        pageBtn.onclick = () => goToPage(i);
+        paginationEl.appendChild(pageBtn);
+      }
+
+      // Next button
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'page-btn';
+      nextBtn.textContent = '»';
+      nextBtn.disabled = page >= total_pages;
+      nextBtn.onclick = () => goToPage(page + 1);
+      paginationEl.appendChild(nextBtn);
+
+      // Page info
+      const info = document.createElement('div');
+      info.className = 'page-info';
+      info.textContent = `Halaman ${page} dari ${total_pages} (${total} data)`;
+      paginationEl.appendChild(info);
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      loadEvents();
+    }
+
+    function applyFilters() {
+      currentFilters = {
+        start_date: document.getElementById('startDate').value,
+        end_date: document.getElementById('endDate').value,
+        start_time: document.getElementById('startTime').value,
+        end_time: document.getElementById('endTime').value,
+        status: document.getElementById('statusFilter').value
+      };
+
+      currentPage = 1;
+      initSSE(); // Reinitialize SSE based on filters
+      loadEvents();
+    }
+
+    function resetFilters() {
+      document.getElementById('startDate').value = '';
+      document.getElementById('endDate').value = '';
+      document.getElementById('startTime').value = '';
+      document.getElementById('startTime').value = '';
+      document.getElementById('endTime').value = '';
+      document.getElementById('statusFilter').value = '';
+
+      currentFilters = {};
+      currentPage = 1;
+      initSSE();
+      loadEvents();
+    }
+
+    function updateSecurityStatus(locked) {
+      if (locked) {
+        lockStatusEl.textContent = 'TERKUNCI';
+        securityStatusEl.classList.remove('unlocked');
+        securityStatusEl.classList.add('locked');
+      } else {
+        lockStatusEl.textContent = 'TERBUKA';
+        securityStatusEl.classList.remove('locked');
+        securityStatusEl.classList.add('unlocked');
+      }
+    }
+
+    function sendCommand(command) {
+      // Pilih endpoint berdasarkan jenis command
+      let endpoint = 'send_command.php';
+      if (command === 'lock' || command === 'unlock') {
+        endpoint = 'security_command.php';
+      }
+
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: command })
+      })
+      .then(response => response.json())
+      .then(result => {
+        console.log('Command sent:', result);
+        if (result.success && (command === 'lock' || command === 'unlock')) {
+          updateSecurityStatus(result.lock);
+          updateSecurityToggle(result.lock);
+        }
+      })
+      .catch(error => console.error('Error:', error));
+    }
+
+    function toggleSecuritySwitch() {
+      const toggle = document.getElementById('securityToggle');
+      const statusText = document.getElementById('toggleStatus');
+
+      if (toggle.checked) {
+        // Switch is ON - Lock the sensor
+        sendCommand('lock');
+        statusText.textContent = 'Sensor Terkunci';
+      } else {
+        // Switch is OFF - Unlock the sensor
+        sendCommand('unlock');
+        statusText.textContent = 'Sensor Aktif';
+      }
+    }
+
+    function updateSecurityToggle(lock) {
+      const toggle = document.getElementById('securityToggle');
+      const statusText = document.getElementById('toggleStatus');
+
+      toggle.checked = lock;
+      statusText.textContent = lock ? 'Sensor Terkunci' : 'Sensor Aktif';
+    }
+
+    // Visitor Counter Functions
+    function updateVisitorCount(count) {
+      const visitorEl = document.getElementById('visitorCount');
+
+      // Animate the number change
+      const currentCount = parseInt(visitorEl.textContent) || 0;
+      animateCounter(visitorEl, currentCount, count, 1000);
+    }
+
+    function animateCounter(element, start, end, duration) {
+      const startTime = performance.now();
+      const difference = end - start;
+
+      function updateCounter(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const currentValue = Math.floor(start + (difference * easeOutQuart));
+
+        element.textContent = currentValue;
+
+        if (progress < 1) {
+          requestAnimationFrame(updateCounter);
+        }
+      }
+
+      requestAnimationFrame(updateCounter);
+    }
+
+    // Chart Functions - Hanya untuk Hari Ini
+    let visitorChart = null;
+
+    function updateVisitorChart(events) {
+      const ctx = document.getElementById('visitorChart').getContext('2d');
+
+      // Data per jam untuk hari ini
+      const hourlyData = {};
+      const today = new Date().toISOString().split('T')[0];
+
+      // Inisialisasi jam 0-23
+      for (let i = 0; i < 24; i++) {
+        hourlyData[i] = 0;
+      }
+
+      // Hitung pengunjung per jam
+      events.forEach(event => {
+        if (event.status === 'pintu_buka') {
+          const eventDate = new Date(event.waktu);
+          const eventDay = eventDate.toISOString().split('T')[0];
+
+          if (eventDay === today) {
+            const hour = eventDate.getHours();
+            hourlyData[hour]++;
+          }
+        }
+      });
+
+      // Buat labels dan data
+      const labels = [];
+      const data = [];
+      for (let i = 0; i < 24; i++) {
+        labels.push(`${i}:00`);
+        data.push(hourlyData[i]);
+      }
+
+      // Hapus chart lama jika ada
+      if (visitorChart) {
+        visitorChart.destroy();
+      }
+
+      // Buat chart baru
+      visitorChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Pengunjung',
+            data: data,
+            borderColor: '#FF9800',
+            backgroundColor: 'rgba(255, 152, 0, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#FF9800',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: '#FF5722',
+            pointHoverBorderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: {
+                title: function(context) {
+                  return `Jam ${context[0].label}`;
+                },
+                label: function(context) {
+                  return `Pengunjung: ${context.parsed.y}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              },
+              ticks: {
+                color: '#fff',
+                font: {
+                  size: 12
+                }
+              },
+              title: {
+                display: true,
+                text: 'Jumlah Pengunjung',
+                color: '#fff',
+                font: {
+                  size: 14,
+                  weight: 'bold'
+                }
+              }
+            },
+            x: {
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              },
+              ticks: {
+                color: '#fff',
+                font: {
+                  size: 11
+                },
+                maxRotation: 0
+              },
+              title: {
+                display: true,
+                text: 'Waktu (Jam)',
+                color: '#fff',
+                font: {
+                  size: 14,
+                  weight: 'bold'
+                }
+              }
+            }
+          },
+          animation: {
+            duration: 1500,
+            easing: 'easeInOutQuart'
+          },
+          interaction: {
+            intersect: false,
+            mode: 'index'
+          }
+        }
+      });
+    }
+
+    // Initialize
+    initSSE();
+    loadEvents();
+
+    // Set default date range to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('startDate').value = today;
+    document.getElementById('endDate').value = today;
+    applyFilters();
+  </script>
+
+</body>
+</html>

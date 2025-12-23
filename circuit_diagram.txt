@@ -1,0 +1,216 @@
+
+KOMPONEN YANG DIPERLUKAN:
+- ESP32 Dev Board
+- Relay Module (5V, 1-Channel atau Multi-Channel)
+- Power Supply 5V untuk Relay
+- Solenoid Lock / Motor DC / Aktuator Pintu
+- Diode 1N4001 (proteksi)
+- Transistor 2N2222 (jika relay butuh driver)
+- Resistor 1K ohm (untuk transistor)
+
+PINOUT ESP32:
+- GPIO 18: Servo Motor (sudah ada)
+- GPIO 26: HC-SR04 TRIG (sudah ada)
+- GPIO 25: HC-SR04 ECHO (sudah ada)
+- GPIO 19: Relay Control (BARU)
+
+KONEKSI RELAY:
+ESP32 GPIO 19 ────► IN (Relay Module)
+Relay VCC ────► 5V Power Supply
+Relay GND ────► GND Power Supply
+Relay COM ────► Power Source untuk Door Mechanism
+Relay NO ────► Door Lock/Motor Positive
+Door Mechanism GND ────► Power GND
+
+CIRCUIT DIAGRAM ASCII:
+
+ESP32 BOARD
++────────────────────+
+| GPIO 18 ──► SERVO  |
+| GPIO 26 ──► TRIG   |
+| GPIO 25 ◄── ECHO   |
+| GPIO 19 ──► RELAY  |
+| 5V ─────► RELAY VCC|
+| GND ────► RELAY GND|
++────────────────────+
+
+RELAY MODULE
++────────────────────+
+| IN ◄── ESP32 GPIO19|
+| VCC ◄── 5V         |
+| GND ◄── GND        |
+| COM ──► POWER +    |
+| NO ──► DOOR LOCK   |
+| NC (tidak digunakan)|
++────────────────────+
+
+DOOR MECHANISM (Contoh Solenoid Lock):
++────────────────────+
+| RED (+) ◄── RELAY NO |
+| BLACK (-) ◄── GND     |
++────────────────────+
+
+CATATAN KEAMANAN:
+- Gunakan power supply terpisah untuk relay
+- Pastikan arus relay tidak melebihi kapasitas ESP32
+- Tambahkan diode flyback jika menggunakan inductive load
+- Ground harus terhubung dengan benar
+RANGKAIAN IoT PINTU OTOMATIS - ESP32 + HC-SR04 + SERVO
+
+KOMPONEN YANG DIPERLUKAN (Basic Setup):
+--------------------------------------
+- ESP32 Dev Board (NodeMCU ESP32 atau WROOM-32)
+- HC-SR04 Ultrasonic Sensor
+- MG90S Servo Motor
+- Breadboard dan Kabel Jumper
+- Power Supply 5V 2A (untuk ESP32 dan Servo)
+
+KOMPONEN TAMBAHAN (Optional - untuk Lock Mechanism):
+---------------------------------------------------
+- Relay Module 5V (1-Channel)
+- Solenoid Lock/Electromagnetic Lock
+- Power Supply 12V (untuk solenoid)
+- Diode 1N4001 (flyback protection)
+
+PINOUT ESP32 (Basic Setup):
+--------------------------
+- GPIO 18: Signal ke Servo Motor
+- GPIO 26: TRIG ke HC-SR04
+- GPIO 25: ECHO dari HC-SR04
+- 5V: Power ke HC-SR04 dan Servo
+- GND: Ground ke semua komponen
+
+CIRCUIT DIAGRAM ASCII (Basic Setup):
+
+ESP32 BOARD          HC-SR04 SENSOR         SERVO MOTOR
++────────────────────+ +────────────────────+ +────────────────────+
+| GPIO 18 ──► SIGNAL | | VCC ◄── 5V ESP32   | | SIGNAL ◄── GPIO 18 |
+| GPIO 26 ──► TRIG   | | GND ◄── GND ESP32  | | VCC ◄── 5V ESP32   |
+| GPIO 25 ◄── ECHO   | | TRIG ◄── GPIO 26   | | GND ◄── GND ESP32  |
+| 5V ─────► POWER    | | ECHO ──► GPIO 25   | +────────────────────+
+| GND ────► GROUND   | +────────────────────+
++────────────────────+
+
+KONEKSI DETAIL:
+1. HC-SR04 ke ESP32:
+   - VCC → 5V ESP32
+   - GND → GND ESP32
+   - TRIG → GPIO 26
+   - ECHO → GPIO 25
+
+2. Servo ke ESP32:
+   - Signal (Orange) → GPIO 18
+   - VCC (Red) → 5V ESP32
+   - GND (Brown) → GND ESP32
+
+POWER SUPPLY SETUP:
+- ESP32: USB 5V atau External 5V
+- HC-SR04: 5V dari ESP32
+- Servo: 5V dari ESP32 (pastikan arus cukup)
+
+OPSI ADVANCED (dengan Relay untuk Lock):
+
+Tambahan Komponen:
+- Relay Module 5V
+- Solenoid Lock 12V
+- Power Supply 12V 1A
+
+PINOUT ESP32 (Advanced Setup):
+- GPIO 18: Servo Motor (existing)
+- GPIO 26: HC-SR04 TRIG (existing)
+- GPIO 25: HC-SR04 ECHO (existing)
+- GPIO 19: Relay Control (NEW)
+
+CIRCUIT DIAGRAM ASCII (Advanced Setup):
+
+ESP32 BOARD
++────────────────────+
+| GPIO 18 ──► SERVO  |
+| GPIO 26 ──► TRIG   |
+| GPIO 25 ◄── ECHO   |
+| GPIO 19 ──► RELAY  |
+| 5V ─────► RELAY VCC|
+| GND ────► RELAY GND|
++────────────────────+
+
+RELAY MODULE          SOLENOID LOCK
++────────────────────+ +────────────────────+
+| IN ◄── GPIO 19     | | RED (+) ◄── RELAY NO |
+| VCC ◄── 5V EXT     | | BLACK (-) ◄── GND     |
+| GND ◄── GND EXT    | +────────────────────+
+| COM ──► 12V+       |
+| NO ──► SOLENOID +  |
+| NC (not used)      |
++────────────────────+
+
+POWER SUPPLY:
+- ESP32: 5V USB
+- Relay: 5V External
+- Solenoid: 12V External
+- HC-SR04: 5V dari ESP32
+- Servo: 5V dari ESP32
+
+CATATAN PENTING:
+- Pastikan ground semua komponen terhubung
+- Gunakan power supply yang cukup arus
+- Servo bisa menggunakan power dari ESP32 jika load ringan
+- Relay membutuhkan power terpisah untuk solenoid 12V
+- Kalibrasi jarak HC-SR04 sesuai kebutuhan (default: <7cm trigger)
+====================================================
+
+KOMPONEN YANG DIPERLUKAN:
+- ESP32 Dev Board
+- Relay Module (5V, 1-Channel atau Multi-Channel)
+- Power Supply 5V untuk Relay
+- Solenoid Lock / Motor DC / Aktuator Pintu
+- Diode 1N4001 (proteksi)
+- Transistor 2N2222 (jika relay butuh driver)
+- Resistor 1K ohm (untuk transistor)
+
+PINOUT ESP32:
+- GPIO 18: Servo Motor (sudah ada)
+- GPIO 26: HC-SR04 TRIG (sudah ada)
+- GPIO 25: HC-SR04 ECHO (sudah ada)
+- GPIO 19: Relay Control (BARU)
+
+KONEKSI RELAY:
+ESP32 GPIO 19 ────► IN (Relay Module)
+Relay VCC ────► 5V Power Supply
+Relay GND ────► GND Power Supply
+Relay COM ────► Power Source untuk Door Mechanism
+Relay NO ────► Door Lock/Motor Positive
+Door Mechanism GND ────► Power GND
+
+CIRCUIT DIAGRAM ASCII:
+
+ESP32 BOARD
++────────────────────+
+| GPIO 18 ──► SERVO  |
+| GPIO 26 ──► TRIG   |
+| GPIO 25 ◄── ECHO   |
+| GPIO 19 ──► RELAY  |
+| 5V ─────► RELAY VCC|
+| GND ────► RELAY GND|
++────────────────────+
+
+RELAY MODULE
++────────────────────+
+| IN ◄── ESP32 GPIO19|
+| VCC ◄── 5V         |
+| GND ◄── GND        |
+| COM ──► POWER +    |
+| NO ──► DOOR LOCK   |
+| NC (tidak digunakan)|
++────────────────────+
+
+DOOR MECHANISM (Contoh Solenoid Lock):
++────────────────────+
+| RED (+) ◄── RELAY NO |
+| BLACK (-) ◄── GND     |
++────────────────────+
+
+CATATAN KEAMANAN:
+- Gunakan power supply terpisah untuk relay
+- Pastikan arus relay tidak melebihi kapasitas ESP32
+- Tambahkan diode flyback jika menggunakan inductive load
+- Ground harus terhubung dengan benar
